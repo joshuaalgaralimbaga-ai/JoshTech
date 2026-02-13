@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - JoshTech Internet</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-network-wired"></i> JoshTech Internet</h1>
+                <p>MikroTik Management</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="/" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="/users"><i class="fas fa-users"></i> Users</a></li>
+                    <li><a href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+                    <li><a href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="totalUsers">-</h4>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-wifi"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="activeConnections">-</h4>
+                        <p>Active Connections</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple" style="background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%); color: white; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="monthlyRevenue">-</h4>
+                        <p>Monthly Revenue</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="cursor: pointer;" onclick="showPendingPaymentsModal()">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="pendingPayments">-</h4>
+                        <p>Pending Payments</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="cursor: pointer;" onclick="showOverduePaymentsModal()">
+                    <div class="stat-icon red">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="overduePayments">-</h4>
+                        <p>Overdue Payments</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="cursor: pointer;" onclick="showDisconnectedUsersModal()">
+                    <div class="stat-icon gray" style="background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%); color: white; box-shadow: 0 8px 20px rgba(107, 114, 128, 0.3);">
+                        <i class="fas fa-wifi-slash"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="disconnectedUsers">-</h4>
+                        <p>Disconnected</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time User Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-users"></i> User Connection Status</h3>
+                    <div class="d-flex align-center gap-2">
+                        <span class="status-indicator live">
+                            <span class="pulse"></span> Live
+                        </span>
+                        <button class="btn btn-primary btn-sm" onclick="refreshSessions()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="userStatusTable">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>PPPoE Username</th>
+                                    <th>Status</th>
+                                    <th>IP Address</th>
+                                    <th>Uptime</th>
+                                    <th>Last Seen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userStatusBody">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Sessions -->
+            <!-- Two Column Layout -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <!-- Recent Payments -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-money-bill-wave"></i> Recent Payments</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="recentPaymentsTable">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Month</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentPaymentsBody">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Notifications -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> Recent Notifications</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="notificationsList">
+                            <p class="text-center text-muted">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity Logs</h3>
+                </div>
+                <div class="card-body">
+                    <div id="logsList">
+                        <p class="text-center text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Pending Payments Modal -->
+    <div id="pendingPaymentsModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-clock"></i> Pending Payments</h3>
+                <button class="modal-close" onclick="closePendingPaymentsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-container">
+                    <table id="pendingPaymentsTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>PPPoE Username</th>
+                                <th>Month</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingPaymentsBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePendingPaymentsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overdue Payments Modal -->
+    <div id="overduePaymentsModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-bell"></i> Overdue Payments</h3>
+                <button class="modal-close" onclick="closeOverduePaymentsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-container">
+                    <table id="overduePaymentsTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>PPPoE Username</th>
+                                <th>Due Date</th>
+                                <th>Days Overdue</th>
+                                <th>Monthly Fee</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overduePaymentsBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeOverduePaymentsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disconnected Users Modal -->
+    <div id="disconnectedUsersModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-wifi-slash" style="color: #6b7280; margin-right: 10px;"></i> Disconnected Users</h3>
+                <button class="modal-close" onclick="closeDisconnectedUsersModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 12px;">
+                    <i class="fas fa-user-slash" style="font-size: 3rem; color: #6b7280; margin-bottom: 10px;"></i>
+                    <p style="color: #6b7280; margin: 0; font-weight: 500;">Currently Offline Users</p>
+                </div>
+                <p class="text-muted" style="margin-bottom: 15px;">Users who are currently not connected to the network</p>
+                <div class="table-container">
+                    <table id="disconnectedUsersTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>PPPoE Username</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Last Seen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="disconnectedUsersBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDisconnectedUsersModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

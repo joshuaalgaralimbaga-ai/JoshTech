@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - JoshTech Internet</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-network-wired"></i> JoshTech Internet</h1>
+                <p>MikroTik Management</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="/"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="/users"><i class="fas fa-users"></i> Users</a></li>
+                    <li><a href="/settings" class="active"><i class="fas fa-cog"></i> Settings</a></li>
+                    <li><a href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2>Settings</h2>
+            </div>
+
+            <!-- Alert Container -->
+            <div id="alertContainer"></div>
+
+            <!-- MikroTik Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-router"></i> MikroTik Router Configuration</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mikrotikHost">Router IP Address</label>
+                            <input type="text" id="mikrotikHost" class="form-control" placeholder="192.168.88.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="mikrotikPort">API Port</label>
+                            <input type="number" id="mikrotikPort" class="form-control" placeholder="8728" value="8728">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mikrotikUser">Username</label>
+                            <input type="text" id="mikrotikUser" class="form-control" placeholder="admin">
+                        </div>
+                        <div class="form-group">
+                            <label for="mikrotikPass">Password</label>
+                            <input type="password" id="mikrotikPass" class="form-control" placeholder="Enter password">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="testMikroTik()">
+                            <i class="fas fa-plug"></i> Test Connection
+                        </button>
+                        <span id="mikrotikTestResult" class="ml-2"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-envelope"></i> Email Notification Settings</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emailHost">SMTP Host</label>
+                            <input type="text" id="emailHost" class="form-control" placeholder="smtp.gmail.com" value="smtp.gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="emailPort">SMTP Port</label>
+                            <input type="number" id="emailPort" class="form-control" placeholder="587" value="587">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emailUser">Email Address</label>
+                            <input type="email" id="emailUser" class="form-control" placeholder="your-email@gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="emailPass">App Password</label>
+                            <input type="password" id="emailPass" class="form-control" placeholder="App-specific password">
+                            <small class="text-muted">Use app-specific password for Gmail</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminEmail">Admin Notification Email</label>
+                        <input type="email" id="adminEmail" class="form-control" placeholder="your-email@gmail.com">
+                        <small class="text-muted">Where to send notifications</small>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="testEmail()">
+                            <i class="fas fa-paper-plane"></i> Test Email
+                        </button>
+                        <span id="emailTestResult" class="ml-2"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bell"></i> Notification Preferences</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifyOnDisconnect" checked>
+                            Notify on user disconnection
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="notifyPaymentDays">Payment Reminder Days</label>
+                        <input type="text" id="notifyPaymentDays" class="form-control" value="7,3,1">
+                        <small class="text-muted">Comma-separated days before due date (e.g., 7,3,1)</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Server Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-server"></i> Server Settings</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="serverPort">Web Server Port</label>
+                        <input type="number" id="serverPort" class="form-control" value="3000">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheduler Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock"></i> Scheduler Status</h3>
+                </div>
+                <div class="card-body">
+                    <div id="schedulerStatus">
+                        <p>Loading...</p>
+                    </div>
+                    <div class="form-group mt-3">
+                        <button class="btn btn-primary" onclick="triggerPaymentCheck()">
+                            <i class="fas fa-calendar-check"></i> Run Payment Check Now
+                        </button>
+                        <button class="btn btn-secondary" onclick="triggerConnectionCheck()">
+                            <i class="fas fa-sync"></i> Run Connection Check Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Password Change -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-lock"></i> Change Admin Password</h3>
+                </div>
+                <div class="card-body">
+                    <div id="passwordAlert"></div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" class="form-control" placeholder="Enter current password">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" class="form-control" placeholder="Enter new password">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm new password">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row" id="verificationSection" style="display: none;">
+                        <div class="form-group">
+                            <label for="verificationCode">Email Verification Code</label>
+                            <input type="text" id="verificationCode" class="form-control" placeholder="Enter 6-digit code">
+                            <small class="text-muted">A verification code has been sent to joshualimbaga07@gmail.com</small>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center" style="margin-top: 20px;">
+                        <button class="btn btn-warning" id="requestCodeBtn" onclick="requestVerificationCode()">
+                            <i class="fas fa-envelope"></i> Request Verification Code
+                        </button>
+                        <button class="btn btn-primary" id="changePasswordBtn" onclick="changePassword()" style="display: none;">
+                            <i class="fas fa-key"></i> Change Password
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <button class="btn btn-primary btn-lg" onclick="saveSettings()">
+                        <i class="fas fa-save"></i> Save All Settings
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/settings.js"></script>
+</body>
+</html>
